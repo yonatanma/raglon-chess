@@ -1,0 +1,31 @@
+name: Thinking Lab narration (קריינות מעבדת החשיבה)
+# Runs only on the thinking-lab-voice branch. Does not touch main or the published chess site.
+on:
+  push:
+    branches: [thinking-lab-voice]
+    paths:
+      - thinking-lab/content.js
+      - thinking-lab/gen-audio.mjs
+      - .github/workflows/thinking-lab-voice.yml
+permissions:
+  contents: write
+concurrency: voice
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record
+        run: node thinking-lab/gen-audio.mjs he
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      - name: Save recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thinking-lab/audio
+          git diff --cached --quiet && echo "Nothing new" || (git commit -m "Record Thinking Lab narration" && git push)
