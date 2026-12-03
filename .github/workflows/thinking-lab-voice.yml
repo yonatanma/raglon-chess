@@ -5,6 +5,7 @@ on:
     branches: [thinking-lab-voice]
     paths:
       - thinking-lab/content.js
+      - thinking-lab/content2.js
       - thinking-lab/gen-audio.mjs
       - .github/workflows/thinking-lab-voice.yml
 permissions:

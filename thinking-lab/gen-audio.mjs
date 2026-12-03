@@ -11,7 +11,8 @@ const KEY = process.env.ELEVENLABS_API_KEY, MODEL = process.env.ELEVEN_MODEL || 
 const VOICE = (process.env.ELEVEN_VOICE_ID || '').trim() || (chess && chess.settings && chess.settings.provider === 'elevenlabs' ? chess.settings.voice : '');
 const lex = Object.entries(readJson(path.join(repo, 'scripts', 'lexicon.json')) || {}).filter(([k]) => !k.startsWith('_')).sort((a, b) => b[0].length - a[0].length);
 const spoken = (t, l) => l !== 'he' ? t : lex.reduce((s, [w, r]) => s.replace(new RegExp(`(?<![\\u0590-\\u05FF])${w}(?![\\u0590-\\u05FF])`, 'g'), r), t);
-const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'content.js'), 'utf8'), ctx);
+const ctx = { window: {} }; vm.createContext(ctx);
+for (const f of ['content.js', 'content2.js']) if (fs.existsSync(path.join(dir, f))) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const SPOKEN = new Set(['prompt', 'what', 'talk', 'rule', 'hint', 't', 'intro', 'wrong', 'done', 'freeIntro', 'freeDone', 'build', 'shown']);
 const texts = Object.fromEntries(langs.map(l => [l, new Set()]));
 const isR = o => o && typeof o === 'object' && typeof o.he === 'string' && typeof o.en === 'string';
